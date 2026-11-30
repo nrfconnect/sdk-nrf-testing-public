@@ -26,13 +26,23 @@ concurrency:
 jobs:
   sbom:
     name: Signed SBOM
-    uses: nrfconnect/action-sbom-upload/.github/workflows/action.yml@main
-    with:
-      # A pull_request run has no inputs, so it scans a fixed release tag.
-      # Update the tag when a newer release should be checked.
-      ncs_ref: ${{ inputs.ncs_ref || 'v3.4.3' }}
-      spdx_version: ${{ inputs.spdx_version || '2.3' }}
-
-    secrets:
-      SBOM_SIGNING_KEY: ${{ secrets.SBOM_SIGNING_KEY }}
-      SBOM_SIGNING_PASSWORD: ${{ secrets.SBOM_SIGNING_PASSWORD }}
+    runs-on:
+      - runs-on=${{ github.run_id }}
+      - runner=16cpu-linux-x64
+      - volume=120gb
+      - family=c6id+m6id+r6id
+      - ram=64+128
+    environment: sbom-signing
+    steps:
+      - name: Generate, sign and upload the SBOM
+        uses: nrfconnect/action-sbom-upload@refs/pull/2/head
+        with:
+          # A pull_request run has no inputs, so it scans a fixed release tag.
+          # Update the tag when a newer release should be checked.
+          ncs_ref: ${{ inputs.ncs_ref || 'v3.4.2' }}
+          spdx_version: ${{ inputs.spdx_version || '2.3' }}
+          signing_key: ${{ secrets.SBOM_SIGNING_KEY }}
+          signing_password: ${{ secrets.SBOM_SIGNING_PASSWORD }}
+          public_key: ${{ vars.SBOM_PUBLIC_KEY }}
+          artifactory_user: ${{ secrets.COM_NORDICSEMI_FILES_USERNAME }}
+          artifactory_pass: ${{ secrets.COM_NORDICSEMI_FILES_PASSWORD }}
