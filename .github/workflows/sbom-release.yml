@@ -39,7 +39,7 @@ jobs:
         with:
           # A pull_request run has no inputs, so it scans a fixed release tag.
           # Update the tag when a newer release should be checked.
-          ncs_ref: ${{ inputs.ncs_ref || 'v3.4.2' }}
+          ncs_ref: ${{ inputs.ncs_ref || 'v3.4-branch' }}
           spdx_version: ${{ inputs.spdx_version || '2.3' }}
           signing_key: ${{ secrets.SBOM_SIGNING_KEY }}
           signing_password: ${{ secrets.SBOM_SIGNING_PASSWORD }}
