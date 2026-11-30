@@ -1,6 +1,7 @@
 name: NCS release SBOM
 
 on:
+  pull_request:
   workflow_dispatch:
     inputs:
       ncs_ref:
@@ -19,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.ncs_ref }}-${{ inputs.spdx_version }}
+  group: ${{ github.workflow }}-${{ inputs.ncs_ref || github.ref }}-${{ inputs.spdx_version }}
   cancel-in-progress: false
 
 jobs:
@@ -27,8 +28,10 @@ jobs:
     name: Signed SBOM
     uses: nrfconnect/action-sbom-upload/.github/workflows/action.yml@main
     with:
-      ncs_ref: ${{ inputs.ncs_ref }}
-      spdx_version: ${{ inputs.spdx_version }}
+      # A pull_request run has no inputs, so it scans a fixed release tag.
+      # Update the tag when a newer release should be checked.
+      ncs_ref: ${{ inputs.ncs_ref || 'v3.4.3' }}
+      spdx_version: ${{ inputs.spdx_version || '2.3' }}
 
     secrets:
       SBOM_SIGNING_KEY: ${{ secrets.SBOM_SIGNING_KEY }}
