@@ -34,6 +34,7 @@ jobs:
       - ram=128
       - spot=false
     environment: sbom-signing
+    timeout-minutes: 3600
     steps:
       - name: Mount RAMDISK
         run: |
