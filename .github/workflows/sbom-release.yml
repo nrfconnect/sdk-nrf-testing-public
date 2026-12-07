@@ -1,0 +1,56 @@
+name: NCS release SBOM
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ncs_ref:
+        description: 'Release tag to be scanned, for example v3.4.3'
+        required: true
+        type: string
+      spdx_version:
+        description: SPDX version of the report
+        type: choice
+        options:
+          - '2.3'
+          - '3.0'
+        default: '2.3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.ncs_ref || github.ref }}-${{ inputs.spdx_version }}
+  cancel-in-progress: false
+
+jobs:
+  sbom:
+    name: Signed SBOM
+    runs-on:
+      - runs-on=${{ github.run_id }}
+      - runner=16cpu-linux-x64
+      - volume=120gb
+      - family=c6id+m6id+r6id
+      - ram=128
+      - spot=false
+    environment: sbom-signing
+    timeout-minutes: 3600
+    steps:
+      - name: Mount RAMDISK
+        run: |
+          sudo mount -t tmpfs -o size=64G,uid=$(id -u),gid=$(id -g),mode=755 tmpfs "$GITHUB_WORKSPACE"
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Generate, sign and upload the SBOM
+        uses: nrfconnect/action-sbom-upload@refs/pull/3/head
+        with:
+          # A pull_request run has no inputs, so it scans a fixed release tag.
+          # Update the tag when a newer release should be checked.
+          repo_ref: ${{ inputs.ncs_ref || 'v3.4.3' }}
+          spdx_version: ${{ inputs.spdx_version || '2.3' }}
+          signing_key: ${{ secrets.SBOM_SIGNING_KEY }}
+          signing_password: ${{ secrets.SBOM_SIGNING_PASSWORD }}
+          public_key: ${{ vars.SBOM_PUBLIC_KEY }}
+          artifactory_user: ${{ secrets.COM_NORDICSEMI_FILES_USERNAME }}
+          artifactory_pass: ${{ secrets.COM_NORDICSEMI_FILES_PASSWORD }}
+          disable_upload: true
