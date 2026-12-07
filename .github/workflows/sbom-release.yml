@@ -42,14 +42,15 @@ jobs:
           df -h "$GITHUB_WORKSPACE"
 
       - name: Generate, sign and upload the SBOM
-        uses: nrfconnect/action-sbom-upload@refs/pull/2/head
+        uses: nrfconnect/action-sbom-upload@refs/pull/3/head
         with:
           # A pull_request run has no inputs, so it scans a fixed release tag.
           # Update the tag when a newer release should be checked.
-          ncs_ref: ${{ inputs.ncs_ref || 'v3.4-branch' }}
+          repo_ref: ${{ inputs.ncs_ref || 'v3.4.3' }}
           spdx_version: ${{ inputs.spdx_version || '2.3' }}
           signing_key: ${{ secrets.SBOM_SIGNING_KEY }}
           signing_password: ${{ secrets.SBOM_SIGNING_PASSWORD }}
           public_key: ${{ vars.SBOM_PUBLIC_KEY }}
           artifactory_user: ${{ secrets.COM_NORDICSEMI_FILES_USERNAME }}
           artifactory_pass: ${{ secrets.COM_NORDICSEMI_FILES_PASSWORD }}
+          disable_upload: true
